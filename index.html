@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADT-UAV: Resilient UAV Navigation under Intermittent Sensor Dropout</title>
+<meta name="description" content="Project page: ADT-UAV, an auxiliary-learning-enhanced Decision Transformer for resilient UAV navigation under intermittent sensor dropout, with synchronised real-flight videos and results.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{--ink:#16181d;--ink2:#4a4f5a;--ink3:#737987;--line:#d9dce3;--bg:#ffffff;--soft:#f5f6f8;--nominal:#1f5fae;--dropout:#d1401a;--goal:#12a37f;--tint:#fbe9e3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif}
+main,header.hero,footer{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+header.hero{text-align:center;padding-top:56px;padding-bottom:8px}
+h1{font:600 2.05rem/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;margin:0 auto 22px;max-width:24em;text-wrap:balance}
+.authors{font-size:1.08rem;margin:0 0 6px}.authors span{white-space:nowrap;margin:0 .45em}
+.affil{color:var(--ink2);font-size:.98rem;margin:0}.affil span{white-space:nowrap;margin:0 .6em}
+.venue{font-weight:600;margin:14px 0 0}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.links a,.links span{display:inline-block;padding:8px 20px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
+.links span{background:var(--soft);color:var(--ink3);border:1px solid var(--line)}
+.links a:hover{background:#000}
+section{padding:34px 0 6px;border-top:1px solid var(--line);margin-top:34px}
+section:first-of-type{border-top:0;margin-top:14px}
+h2{font:600 1.5rem/1.3 "Source Serif 4",Georgia,serif;margin:0 0 12px;text-align:center}
+h3{font:600 1.12rem/1.3 "Source Sans 3","Segoe UI",sans-serif;margin:0}
+p{margin:0 0 14px}section>p,section>ul,section>ol{max-width:46em;margin-left:auto;margin-right:auto}
+section>ul,section>ol{padding-left:1.3em;margin-bottom:14px}li{margin-bottom:6px}
+figure{margin:0}.setup{margin:18px auto 22px;max-width:860px}.setup img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}figcaption{color:var(--ink3);font-size:.86rem;text-align:center;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:14px 0 4px;color:var(--ink2);font-size:.93rem;padding:0;list-style:none}
+.legend.boxed{margin:0 0 18px;padding:10px 16px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px;margin:0}.legend svg{flex:none}
+.flight{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.flight-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.sub{color:var(--ink2);font-size:.95rem}
+.chip{font-size:.82rem;font-weight:600;letter-spacing:.02em;padding:3px 10px;border-radius:4px;background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.chip:empty{display:none}.chip.good{background:#fff;border-color:var(--goal);color:var(--goal)}.chip.bad{background:#fff;border-color:var(--dropout);color:var(--dropout)}
+.gps{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;letter-spacing:.02em}
+.gps-l{color:var(--ink2);margin-right:2px}
+.gbox{padding:3px 10px;border-radius:4px;background:var(--soft);color:var(--ink3);border:1px solid var(--line)}
+.gps:not(.off) .gbox.ok{background:#1b8a4b;border-color:#1b8a4b;color:#fff}
+.gps.off .gbox.bad{background:var(--dropout);border-color:var(--dropout);color:#fff}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0 12px}
+.player button{font:600 .95rem "Source Sans 3","Segoe UI",sans-serif;min-width:84px;padding:7px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;cursor:pointer}
+.player button:hover{background:#000}.player input{flex:1 1 220px;min-width:0;accent-color:var(--nominal)}
+.player select{font:600 .9rem "Source Sans 3","Segoe UI",sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.player output{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:.95rem;min-width:17em}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--nominal);outline-offset:2px}
+.flight-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.9fr);gap:14px;align-items:start}
+.frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0d0e11;outline:3px solid transparent;outline-offset:-3px}
+.frame.off{outline-color:var(--dropout)}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.novideo{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:14px;color:#aab0bb;font-size:.95rem;background:#f1f3f4;color:var(--ink3);border:1px solid var(--line)}
+.vnote{display:none;position:absolute;left:0;right:0;bottom:0;padding:7px 10px;background:rgba(13,14,17,.78);color:#fff;font-size:.85rem;text-align:center}.vnote.on{display:block}
+.vflag{display:none;position:absolute;left:10px;top:10px;padding:4px 12px;border-radius:4px;background:var(--dropout);color:#fff;font-weight:600;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+.hit{display:none;position:absolute;width:7.5%;height:auto;transform:translate(-50%,-50%);overflow:visible}.hit polygon{fill:rgba(225,38,31,.30);stroke:#e1261f;stroke-width:3.5;stroke-linejoin:round}.hit .core{fill:none;stroke:#fff;stroke-width:2.5}
+.frame.crash .vflag,.frame.crash .hit{display:block}
+.frame.empty video{display:none}.frame.empty .novideo{display:flex}
+canvas{display:block;width:100%}.scene{aspect-ratio:1.5}.chart{aspect-ratio:1.04}
+table{border-collapse:collapse;margin:14px auto 6px;font-variant-numeric:tabular-nums}
+caption{caption-side:top;font-weight:600;padding-bottom:6px}
+th,td{padding:6px 16px;text-align:right;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--ink2);font-size:.92rem;border-bottom:1.5px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}tr.ours td{font-weight:600}
+.tables{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 44px}
+.wide{overflow-x:auto}
+.fig{max-width:1000px;margin:14px auto 6px}.fig img{width:100%;height:auto;display:block}
+.small{color:var(--ink3);font-size:.9rem}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:14px 16px;overflow-x:auto;font:13.5px/1.5 Consolas,"SFMono-Regular",Menlo,monospace;max-width:46em;margin:0 auto 14px}
+footer{color:var(--ink3);font-size:.88rem;text-align:center;padding-top:26px;padding-bottom:40px;border-top:1px solid var(--line);margin-top:40px}
+@media (max-width:860px){.flight-grid{grid-template-columns:1fr 1.5fr}.flight-grid figure:last-child{grid-column:1/-1}.chart{aspect-ratio:2}h1{font-size:1.6rem}}
+@media (max-width:560px){.flight-grid{grid-template-columns:1fr}.flight-grid figure:last-child{grid-column:auto}.chart{aspect-ratio:1.3}body{font-size:16px}}
+</style></head><body>
+<header class="hero">
+  <h1>ADT-UAV: Auxiliary-Learning-Enhanced Decision Transformer for Resilient UAV Navigation under Intermittent Sensor Dropout</h1>
+  <p class="authors"><span>Minseok Park<sup>1,2</sup></span><span>Yutian Pang<sup>3</sup></span><span>Jielun Zhang<sup>2</sup></span><span>Jueming Hu<sup>4</sup></span></p>
+  <p class="affil"><span><sup>1</sup>Hanyang University</span><span><sup>2</sup>University of North Dakota</span><span><sup>3</sup>The University of Texas at Austin</span><span><sup>4</sup>The University of Oklahoma</span></p>
+  <p class="venue">Under review</p>
+  <ul class="links"><li><a href="#flights">Flight videos</a></li><li><a href="#results">Simulation results</a></li></ul>
+</header>
+<main>
+<section id="overview">
+  <h2>Overview</h2>
+  <p>An unmanned aerial vehicle (UAV) navigates with two kinds of sensing: localization sensors for its own position, and range sensors for the obstacles around it. Either one can be lost intermittently, and flying on with missing measurements raises the risk of leaving the route or colliding.</p>
+  <p>Sensor-fusion and model-based methods can compensate for missing measurements, but often rely on redundant sensors or accurate models. Reinforcement learning (RL) is an alternative, but online RL needs interaction with the environment during training.</p>
+  <p>ADT-UAV is an auxiliary-learning-enhanced Decision Transformer that navigates under intermittent localization or range sensor dropout with a single policy. It is trained offline, from trajectories collected beforehand, without further interaction with the environment.</p>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <ul>
+    <li><strong>Offline dataset from an expert.</strong> An RL expert policy is trained online under full sensing and then used to collect the dataset. During collection the UAV is perturbed from its nominal trajectory, and the expert supplies the recovery actions from the perturbed states.</li>
+    <li><strong>Graduated masking.</strong> During offline training, the localization or range part of the observation is masked to simulate intermittent sensor dropout.</li>
+    <li><strong>Auxiliary observation reconstruction.</strong> Alongside the action, the model is trained to reconstruct the observation, which gives additional supervision for determining actions from incomplete observations.</li>
+  </ul>
+  <p>At each timestep the policy receives the last ten timesteps of observations, returns-to-go and actions, and outputs a change of heading, a horizontal speed and a change of vertical speed.</p>
+</section>
+
+<section id="flights">
+  <h2>Real-world flight experiments</h2>
+  <p>The policy trained in simulation is flown on a Crazyflie 2.1 Brushless quadrotor without fine-tuning and without any data from the physical platform. The simulation environment is reproduced indoors in a 3&nbsp;m &times; 3&nbsp;m area at a horizontal scale of 1:33.3, with sixteen physical poles at the scaled obstacle centers.</p>
+  <p>The UAV estimates its state onboard from inertial measurements and the Lighthouse positioning system, and tracks position setpoints. The policy runs on a ground computer and sends a command every 0.5&nbsp;s by radio. Sensor dropout is applied by masking the localization or range observations in the policy input, for various dropout probabilities and with varying dropout durations.</p>
+  <figure class="setup"><img src="figures/real_flight_setup.jpg" alt="Photo of the indoor flight area: two Lighthouse base stations, the ground station laptop, sixteen poles, the goal region and the Crazyflie in flight" loading="lazy">
+    <figcaption>Real-world flight setup: two Lighthouse base stations, the ground station, sixteen poles as obstacles, the goal region and the Crazyflie in flight</figcaption></figure>
+    <article class="flight" id="flight0">
+  <ul class="legend boxed">
+    <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#1f5fae" stroke-width="2.4"/></svg>Sensing available</li>
+    <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#d1401a" stroke-width="4"/></svg>Sensor dropout</li>
+    <li><svg width="16" height="20"><rect x="3" y="1" width="10" height="18" fill="#966e4e"/></svg>Obstacle</li>
+    <li><svg width="26" height="14"><ellipse cx="13" cy="7" rx="11" ry="5" fill="none" stroke="#8a8f99"/></svg>Collision threshold</li>
+    <li><svg width="26" height="14"><ellipse cx="13" cy="7" rx="11" ry="5" fill="#12a37f" fill-opacity=".45" stroke="#12a37f"/></svg>Goal region</li>
+    <li><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#16181d"/></svg>Start</li>
+    <li><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#1f5fae" stroke="#fff"/></svg>UAV</li>
+  </ul>
+      <header class="flight-head">
+        <h3>BC (baseline)</h3><span class="sub">10% range sensor dropout</span>
+        <span class="gps" id="chip0"><span class="gps-l">Sensing</span><span class="gbox ok">Available</span><span class="gbox bad">Dropout</span></span>
+        <span class="chip" id="res0"></span>
+      </header>
+      <div class="player">
+        <button type="button" id="play0">Play</button>
+        <input type="range" id="seek0" step="0.05" style="flex:0 1 260px;max-width:260px" aria-label="Time in the flight, BC (baseline)">
+        <output id="clock0"></output>
+      </div>
+      <div class="flight-grid">
+        <figure class="video"><div class="frame" id="frame0"><video id="video0" muted playsinline preload="metadata" src="videos/bc_range10.mp4"></video>
+          <div class="novideo">Flight video will be added here</div><div class="vnote" id="vnote0"></div>
+          <div class="vflag" id="vflag0">Collision</div>
+          <svg class="hit" id="hit0" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 9,-17 34,-34 21,-7 48,0 21,7 34,34 9,17 0,46 -9,17 -34,34 -21,7 -48,0 -21,-7 -34,-34 -9,-17"/><circle class="core" r="9"/></svg></div>
+          <figcaption>Video of the flight (speed 2&times;)</figcaption></figure>
+        <figure><canvas id="scene0" class="scene"></canvas>
+          <figcaption>Measured path in 3D</figcaption></figure>
+        <figure><canvas id="chart0" class="chart"></canvas>
+          <figcaption>Distance to the goal over time</figcaption></figure>
+      </div>
+    </article>
+    <article class="flight" id="flight1">
+      <header class="flight-head">
+        <h3>ADT-UAV (proposed)</h3><span class="sub">10% range sensor dropout</span>
+        <span class="gps" id="chip1"><span class="gps-l">Sensing</span><span class="gbox ok">Available</span><span class="gbox bad">Dropout</span></span>
+        <span class="chip" id="res1"></span>
+      </header>
+      <div class="player">
+        <button type="button" id="play1">Play</button>
+        <input type="range" id="seek1" step="0.05" style="flex:0 1 260px;max-width:260px" aria-label="Time in the flight, ADT-UAV (proposed)">
+        <output id="clock1"></output>
+      </div>
+      <div class="flight-grid">
+        <figure class="video"><div class="frame" id="frame1"><video id="video1" muted playsinline preload="metadata" src="videos/adt_range10.mp4"></video>
+          <div class="novideo">Flight video will be added here</div><div class="vnote" id="vnote1"></div>
+          <div class="vflag" id="vflag1">Collision</div>
+          <svg class="hit" id="hit1" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 9,-17 34,-34 21,-7 48,0 21,7 34,34 9,17 0,46 -9,17 -34,34 -21,7 -48,0 -21,-7 -34,-34 -9,-17"/><circle class="core" r="9"/></svg></div>
+          <figcaption>Video of the flight (speed 2&times;)</figcaption></figure>
+        <figure><canvas id="scene1" class="scene"></canvas>
+          <figcaption>Measured path in 3D</figcaption></figure>
+        <figure><canvas id="chart1" class="chart"></canvas>
+          <figcaption>Distance to the goal over time</figcaption></figure>
+      </div>
+    </article>
+    <article class="flight" id="flight2">
+      <header class="flight-head">
+        <h3>ADT-UAV (proposed)</h3><span class="sub">40% localization sensor dropout</span>
+        <span class="gps" id="chip2"><span class="gps-l">Sensing</span><span class="gbox ok">Available</span><span class="gbox bad">Dropout</span></span>
+        <span class="chip" id="res2"></span>
+      </header>
+      <div class="player">
+        <button type="button" id="play2">Play</button>
+        <input type="range" id="seek2" step="0.05" style="flex:0 1 260px;max-width:260px" aria-label="Time in the flight, ADT-UAV (proposed)">
+        <output id="clock2"></output>
+      </div>
+      <div class="flight-grid">
+        <figure class="video"><div class="frame" id="frame2"><video id="video2" muted playsinline preload="metadata" src="videos/adt_loc40.mp4"></video>
+          <div class="novideo">Flight video will be added here</div><div class="vnote" id="vnote2"></div>
+          <div class="vflag" id="vflag2">Collision</div>
+          <svg class="hit" id="hit2" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 9,-17 34,-34 21,-7 48,0 21,7 34,34 9,17 0,46 -9,17 -34,34 -21,7 -48,0 -21,-7 -34,-34 -9,-17"/><circle class="core" r="9"/></svg></div>
+          <figcaption>Video of the flight (speed 2&times;)</figcaption></figure>
+        <figure><canvas id="scene2" class="scene"></canvas>
+          <figcaption>Measured path in 3D</figcaption></figure>
+        <figure><canvas id="chart2" class="chart"></canvas>
+          <figcaption>Distance to the goal over time</figcaption></figure>
+      </div>
+    </article>
+  <table><caption>Real-world flights of ADT-UAV: flights that reached the goal / completed flights</caption>
+    <thead><tr><th>Dropout probability</th><th>Localization</th><th>Range</th></tr></thead>
+    <tbody><tr><td>10%</td><td>4 / 5</td><td>5 / 5</td></tr><tr><td>20%</td><td>5 / 5</td><td>3 / 5</td></tr><tr><td>30%</td><td>4 / 5</td><td>4 / 5</td></tr><tr><td>40%</td><td>2 / 5</td><td>2 / 5</td></tr></tbody></table>
+</section>
+
+<section id="results">
+  <h2>Simulation results</h2>
+  <p>ADT-UAV is compared with two online RL policies (SAC-Nominal, trained under full sensing, and SAC-Dropout, trained under sensor dropout), behavior cloning (BC) and a plain Decision Transformer (DT). Success rates under dropout are the average over localization and range sensor dropout.</p>
+  <div class="wide"><table><caption>Navigation success rate (%), dropout duration of 5&ndash;10 timesteps</caption>
+    <thead><tr><th>Method</th><th>No dropout</th><th>10%</th><th>20%</th><th>30%</th><th>40%</th></tr></thead>
+    <tbody><tr><td>SAC-Nominal</td><td>99.8</td><td>61.8</td><td>39.7</td><td>23.0</td><td>1.9</td></tr>
+    <tr><td>SAC-Dropout</td><td>99.0</td><td>91.7</td><td>87.1</td><td>81.8</td><td>74.1</td></tr>
+    <tr><td>BC</td><td>81.4</td><td>39.0</td><td>24.5</td><td>16.5</td><td>7.5</td></tr>
+    <tr><td>DT</td><td>99.4</td><td>69.7</td><td>54.7</td><td>44.1</td><td>32.9</td></tr>
+    <tr class="ours"><td>ADT-UAV</td><td>98.8</td><td>97.5</td><td>95.5</td><td>93.0</td><td>88.1</td></tr></tbody></table></div>
+  <p class="small" style="text-align:center">500 evaluation episodes without dropout and 1,000 per dropout probability.</p>
+</section>
+
+<section id="citation">
+  <h2>Citation</h2>
+<pre>@article{park2026adtuav,
+  title   = {ADT-UAV: Auxiliary-Learning-Enhanced Decision Transformer for
+             Resilient UAV Navigation under Intermittent Sensor Dropout},
+  author  = {Park, Minseok and Pang, Yutian and Zhang, Jielun and Hu, Jueming},
+  note    = {Under review},
+  year    = {2026}
+}</pre>
+</section>
+</main>
+<footer>Hanyang University &middot; University of North Dakota &middot; The University of Texas at Austin &middot; The University of Oklahoma</footer>
+<script>
+const D = {"flights":[{"dt":0.5,"xyz":[[-5.6,-144.8,26.3],[-3.2,-142.8,26.3],[-3.2,-140.5,27.0],[-2.7,-138.4,26.7],[-1.2,-137.0,26.6],[-1.4,-136.0,26.8],[-2.2,-134.4,26.7],[-2.2,-132.1,26.8],[-0.0,-129.3,26.8],[1.8,-127.2,26.7],[2.6,-125.5,26.4],[-1.7,-122.2,28.0],[-2.9,-121.3,27.2],[-2.2,-121.3,27.1],[-3.0,-122.1,27.5],[-4.4,-122.9,27.0],[-6.3,-122.4,27.0],[-6.9,-122.0,26.5],[-6.9,-121.3,26.4],[-6.7,-121.4,26.3],[-7.1,-122.9,26.2],[-6.1,-123.7,25.6],[-5.7,-123.5,25.1],[-5.4,-122.9,24.9],[-6.7,-122.4,25.0],[-8.9,-121.6,25.0],[-10.3,-120.9,24.6],[-11.3,-120.0,25.0],[-12.8,-120.1,25.1],[-15.9,-121.4,25.0],[-17.9,-122.6,24.8],[-18.9,-123.8,25.0],[-17.9,-125.0,25.0],[-16.6,-127.1,24.9],[-16.3,-127.9,24.2],[-17.5,-127.6,23.7],[-24.2,-131.1,19.8],[-20.4,-129.4,21.8],[-25.7,-132.1,20.8],[-24.9,-131.6,22.1],[-24.5,-130.5,23.6],[-22.5,-129.8,24.4],[-20.7,-129.4,25.3],[-18.2,-127.6,25.8],[-16.9,-126.7,25.8],[-17.2,-124.1,27.8],[-18.9,-121.9,26.4],[-19.4,-122.3,26.9],[-20.5,-121.3,26.6],[-21.6,-119.6,26.6],[-23.6,-117.9,26.3],[-27.8,-117.3,26.2],[-29.7,-117.1,26.5],[-29.5,-114.6,27.3],[-32.5,-112.2,27.0],[-30.5,-109.3,27.8],[-31.9,-107.6,26.4]],"drop":"nnrrrrrrrrrrnnrrrrrrrrrnnnnnnnnnnnrrrrrrrrrrnnnnnnnnnnnrr","result":"Collision","title":"BC (baseline)","sub":"10% range sensor dropout","video":"videos/bc_range10.mp4","offset":3.7,"run":"20261218_180511_crazyflie","hit":[0.628,0.772]},{"dt":0.5,"xyz":[[-4.8,-145.1,26.1],[-3.0,-143.9,26.7],[-3.3,-142.2,27.1],[-4.1,-139.5,27.4],[-4.2,-137.6,27.9],[-5.6,-135.6,28.0],[-5.3,-132.8,28.4],[-3.7,-129.7,28.6],[-3.2,-127.2,29.3],[-2.3,-125.0,29.9],[-0.5,-122.4,30.1],[1.1,-119.5,30.5],[2.6,-117.2,30.9],[4.6,-115.1,31.2],[2.9,-110.9,33.8],[2.7,-109.8,34.4],[4.0,-108.3,34.3],[6.2,-106.6,34.4],[6.6,-104.0,34.5],[8.2,-101.8,34.3],[9.8,-100.0,34.7],[11.0,-98.6,34.5],[12.3,-96.9,34.8],[12.5,-95.2,35.4],[14.2,-93.8,36.1],[16.9,-91.8,36.7],[13.9,-87.6,39.6],[18.2,-87.8,39.7],[19.9,-87.3,40.1],[21.7,-84.8,39.9],[23.0,-82.2,39.2],[22.9,-79.2,39.0],[22.5,-76.4,38.5],[23.9,-73.6,39.9],[22.0,-72.0,40.0],[22.9,-69.6,40.3],[18.4,-69.6,36.6],[20.9,-67.8,37.3],[21.0,-66.4,37.5],[22.6,-63.2,38.2],[24.5,-60.5,38.5],[24.6,-58.4,38.8],[24.4,-55.3,39.3],[24.1,-52.2,40.1],[23.8,-50.5,39.8],[20.0,-47.0,41.7],[20.9,-45.2,41.2],[20.8,-43.1,41.5],[17.8,-40.9,42.0],[14.4,-39.9,42.3],[12.8,-38.5,42.9],[12.7,-36.9,43.0],[15.5,-35.8,43.0],[17.1,-32.5,43.7],[17.0,-29.4,43.7],[14.9,-26.6,44.2],[12.9,-24.2,44.0],[10.7,-22.5,44.6],[9.5,-20.4,44.6],[7.7,-17.1,44.9],[6.2,-14.1,44.5],[6.4,-11.3,44.7]],"drop":"nnrrrrrrrrrrnnrrrrrrrrrnnnnnnnnnnnrrrrrrrrrrnnnnnnnnnnnrrrrrnn","result":"Goal Reached","title":"ADT-UAV (proposed)","sub":"10% range sensor dropout","video":"videos/adt_range10.mp4","offset":3.75,"run":"20261218_020833_crazyflie","hit":null},{"dt":0.5,"xyz":[[109.5,-148.9,26.3],[107.5,-147.5,26.5],[107.1,-145.9,26.5],[107.9,-144.6,27.1],[108.1,-143.2,27.0],[107.7,-141.3,27.6],[108.0,-139.2,28.4],[108.0,-138.7,28.3],[108.1,-137.8,29.0],[108.2,-135.6,29.8],[108.0,-134.2,30.0],[107.6,-132.4,30.2],[106.8,-131.3,30.6],[108.1,-129.5,30.8],[107.7,-127.5,30.9],[107.5,-125.3,31.5],[105.7,-123.8,31.2],[104.8,-122.3,30.3],[106.1,-120.6,31.2],[105.9,-118.9,31.9],[104.3,-117.0,32.6],[103.0,-115.5,32.9],[103.7,-113.6,33.3],[103.5,-111.5,33.4],[101.5,-110.1,33.4],[99.9,-108.6,33.5],[98.8,-106.5,33.7],[98.0,-104.8,33.9],[97.1,-102.8,34.4],[95.6,-101.1,34.6],[95.4,-99.0,35.1],[95.0,-96.5,35.2],[93.9,-94.4,35.6],[92.2,-92.3,35.8],[91.9,-90.2,37.0],[90.5,-88.2,35.8],[90.3,-88.1,35.9],[89.1,-84.7,37.3],[87.4,-84.4,37.5],[86.5,-82.2,38.2],[85.5,-80.1,38.6],[81.3,-78.0,38.8],[78.2,-75.6,39.0],[74.9,-74.3,39.3],[72.4,-73.8,39.7],[70.1,-74.7,40.3],[69.3,-75.8,40.4],[66.5,-77.2,40.5],[63.3,-78.8,40.6],[62.0,-81.2,40.5],[61.1,-84.2,40.5],[58.3,-86.2,40.0],[54.9,-86.3,39.5],[50.7,-85.9,38.6],[49.0,-85.8,38.5],[45.6,-86.2,38.1],[42.3,-86.5,37.9],[39.5,-85.9,37.7],[37.2,-85.1,37.7],[35.6,-83.4,37.4],[34.0,-82.6,36.9],[34.7,-81.7,37.1],[33.3,-80.7,37.6],[31.1,-79.9,38.2],[29.1,-78.0,38.9],[26.2,-75.7,39.2],[24.3,-73.2,39.4],[23.0,-70.6,39.8],[21.9,-67.5,40.3],[20.7,-64.4,40.7],[20.6,-61.8,41.3],[21.3,-59.6,41.5],[22.7,-56.9,41.7],[22.6,-53.9,42.2],[21.6,-51.0,42.4],[20.5,-47.9,42.7],[20.1,-44.8,42.5],[20.3,-42.0,43.1],[20.2,-40.2,43.4],[19.6,-37.6,43.2],[17.9,-34.5,43.1],[16.0,-30.5,43.2],[17.5,-28.2,43.7],[16.7,-25.4,43.7],[15.4,-22.8,44.5],[15.2,-19.8,44.7],[14.8,-16.4,44.7],[13.4,-13.5,45.1],[11.5,-11.1,45.1],[9.9,-9.4,44.5]],"drop":"nnllllllllllllllllllllllllllllllllnnllllllnllllllnnnnnnnlllllllllllllnllllllnnllllllllllnl","result":"Goal Reached","title":"ADT-UAV (proposed)","sub":"40% localization sensor dropout","video":"videos/adt_loc40.mp4","offset":3.2,"run":"20261218_182158_crazyflie","hit":null}],"poles":[[66.0,0.0],[46.8,46.8],[0.0,66.0],[-46.8,46.8],[-66.0,0.0],[-46.8,-46.8],[0.0,-66.0],[46.8,-46.8],[105.3,43.5],[43.5,105.3],[-43.5,105.3],[-105.3,43.5],[-105.3,-43.5],[-43.5,-105.3],[43.5,-105.3],[105.3,-43.5]],"obst_r":9.000090000900009,"limit_r":12.000120001200013,"goal_r":15.000150001500018,"goal_z":45.0,"pole_h":56.0,"k":1.1};
+const C = {ink:'#16181d', ink2:'#4a4f5a', ink3:'#737987', line:'#d9dce3', grid:'#e6e8ec', nom:'#1f5fae', drop:'#d1401a', goal:'#12a37f', tint:'#fbe9e3', obst:[150,110,78]};
+const $ = id => document.getElementById(id);
+
+// ---- 3D view: a fixed perspective camera, painter's algorithm (far things first)
+const AZ = -62 * Math.PI / 180, EL = 38 * Math.PI / 180, EYE_D = 620;
+const EYE = [EYE_D * Math.cos(EL) * Math.cos(AZ), EYE_D * Math.cos(EL) * Math.sin(AZ), EYE_D * Math.sin(EL) + 20];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const n = Math.hypot(a[0], a[1], a[2]); return [a[0] / n, a[1] / n, a[2] / n]; };
+const FWD = unit(sub([0, 0, 20], EYE)), RIGHT = unit(cross(FWD, [0, 0, 1])), UP = cross(RIGHT, FWD);
+function raw(p) { const v = sub(p, EYE), z = dot(v, FWD); return [dot(v, RIGHT) / z, -dot(v, UP) / z]; }
+const depth = p => Math.hypot(p[0] - EYE[0], p[1] - EYE[1], p[2] - EYE[2]);
+function fit(w, h) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const x of [-172, 172]) for (const y of [-172, 172]) for (const z of [0, D.pole_h + 4]) { const q = raw([x, y, z]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  return {k, ox: w / 2 - k * (x0 + x1) / 2, oy: h / 2 - k * (y0 + y1) / 2};
+}
+const ring = (x, y, z, r, n) => Array.from({length: n}, (_, i) => [x + r * Math.cos(2 * Math.PI * i / n), y + r * Math.sin(2 * Math.PI * i / n), z]);
+
+function setup(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(50, Math.round(r.width)), h = Math.max(50, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return {g, w, h};
+}
+function poly(g, pts, fill, stroke, lw) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } }
+
+function drawScene(r) {
+  const {g, w, h} = setup(r.scene), f = r.f, V = fit(w - 8, h - 8), s = Math.max(0.6, w / 620);
+  const P = p => { const q = raw(p); return [4 + V.ox + V.k * q[0], 4 + V.oy + V.k * q[1]]; };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // floor grid, border and scale labels
+  g.strokeStyle = C.grid; g.lineWidth = 1;
+  for (let v = -150; v <= 150; v += 50) { for (const [a, b] of [[[v, -150, 0], [v, 150, 0]], [[-150, v, 0], [150, v, 0]]]) { const p = P(a), q = P(b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } }
+  poly(g, [[-150, -150, 0], [150, -150, 0], [150, 150, 0], [-150, 150, 0]].map(P), null, '#aab0b8', 1);
+  g.fillStyle = C.ink2; g.font = (11 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let v = -150; v <= 150; v += 50) { let p = P([v, -167, 0]); g.fillText(v, p[0], p[1]); p = P([169, v, 0]); g.fillText(v, p[0], p[1]); }
+  g.font = (12 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif';
+  let p = P([0, -196, 0]); g.fillText('x (cm)', p[0], p[1]); p = P([204, 0, 0]); g.fillText('y (cm)', p[0], p[1]);
+  // collision threshold rings on the floor
+  for (const [x, y] of D.poles) poly(g, ring(x, y, 0, D.limit_r, 28).map(P), null, 'rgba(138,143,153,.75)', 1);
+  // position now, interpolated between two timesteps
+  const u = Math.min(Math.max(r.t / f.dt, 0), f.xyz.length - 1), i = Math.floor(u), a = u - i, A = f.xyz[i], B = f.xyz[Math.min(i + 1, f.xyz.length - 1)];
+  const now = [A[0] + a * (B[0] - A[0]), A[1] + a * (B[1] - A[1]), A[2] + a * (B[2] - A[2])];
+  const items = D.poles.map(q => ({d: depth([q[0], q[1], D.pole_h / 2]), k: 'pole', q}));
+  items.push({d: depth([0, 0, D.goal_z]), k: 'goal'});
+  for (let j = 1; j <= i; j++) items.push({d: depth([(f.xyz[j - 1][0] + f.xyz[j][0]) / 2, (f.xyz[j - 1][1] + f.xyz[j][1]) / 2, (f.xyz[j - 1][2] + f.xyz[j][2]) / 2]), k: 'seg', a: f.xyz[j - 1], b: f.xyz[j], off: f.drop[j] !== 'n'});
+  if (a > 0) items.push({d: depth(now), k: 'seg', a: A, b: now, off: f.drop[Math.min(i + 1, f.xyz.length - 1)] !== 'n'});
+  items.push({d: depth(f.xyz[0]) + .5, k: 'start'}); items.push({d: depth(now) - .5, k: 'now'});
+  items.sort((m, n) => n.d - m.d);
+  const light = [Math.cos(AZ + 55 * Math.PI / 180), Math.sin(AZ + 55 * Math.PI / 180)];
+  for (const it of items) {
+    if (it.k === 'pole') {
+      const [x, y] = it.q, R = D.obst_r, H = D.pole_h, n = 16; let ex = EYE[0] - x, ey = EYE[1] - y; const en = Math.hypot(ex, ey); ex /= en; ey /= en;
+      for (let m = 0; m < n; m++) {
+        const a0 = 2 * Math.PI * m / n, a1 = 2 * Math.PI * (m + 1) / n, nx = Math.cos((a0 + a1) / 2), ny = Math.sin((a0 + a1) / 2);
+        if (nx * ex + ny * ey <= 0) continue;
+        const sh = .55 + .45 * Math.max(0, nx * light[0] + ny * light[1]), col = 'rgb(' + C.obst.map(c => Math.round(c * sh)).join(',') + ')';
+        poly(g, [[x + R * Math.cos(a0), y + R * Math.sin(a0), 0], [x + R * Math.cos(a1), y + R * Math.sin(a1), 0], [x + R * Math.cos(a1), y + R * Math.sin(a1), H], [x + R * Math.cos(a0), y + R * Math.sin(a0), H]].map(P), col, col, .6);
+      }
+      poly(g, ring(x, y, H, R, 16).map(P), 'rgb(' + C.obst.map(c => Math.round(c * .75)).join(',') + ')');
+    } else if (it.k === 'goal') {
+      poly(g, ring(0, 0, D.goal_z, D.goal_r, 30).map(P), 'rgba(18,163,127,.45)', C.goal, 1.2);
+    } else if (it.k === 'seg') {
+      const p = P(it.a), q = P(it.b); g.strokeStyle = it.off ? C.drop : C.nom; g.lineWidth = (it.off ? 4.2 : 2.6) * s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+    } else if (it.k === 'start') {
+      const p = P(f.xyz[0]); g.fillStyle = C.ink; g.beginPath(); g.arc(p[0], p[1], 5 * s, 0, 7); g.fill();
+      g.font = (12 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif'; g.fillText('Start', p[0], p[1] + 14 * s);
+    } else {
+      const p = P(now), done = r.t >= r.t1 - 1e-6, off = f.drop[Math.min(Math.round(u), f.xyz.length - 1)] !== 'n';
+      g.fillStyle = done ? (f.result === 'Goal Reached' ? C.goal : C.drop) : (off ? C.drop : C.nom); g.strokeStyle = '#fff'; g.lineWidth = 1.8 * s;
+      g.beginPath(); g.arc(p[0], p[1], 7 * s, 0, 7); g.fill(); g.stroke();
+    }
+  }
+}
+
+// ---- distance to the goal over time
+function drawChart(r) {
+  const {g, w, h} = setup(r.chart), f = r.f, s = Math.max(0.75, w / 400);
+  const L = 46 * s, Rr = 12 * s, T = 10 * s, B = 40 * s, pw = w - L - Rr, ph = h - T - B;
+  const tmax = Math.max(10, 10 * Math.ceil(r.t1 / 10)), dmax = 50 * Math.ceil(Math.max(150, ...f.dist) / 50);
+  const X = t => L + t / tmax * pw, Y = d => T + ph - d / dmax * ph;
+  g.fillStyle = C.tint;
+  for (const [a, b] of f.bands) g.fillRect(X(a), T, X(b) - X(a), ph);
+  g.strokeStyle = '#eceef1'; g.lineWidth = 1; g.fillStyle = C.ink2; g.font = (12 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let d = 0; d <= dmax; d += 50) { g.beginPath(); g.moveTo(L, Y(d)); g.lineTo(L + pw, Y(d)); g.stroke(); g.fillText(d, L - 6 * s, Y(d)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const st = tmax <= 60 ? 10 : (tmax <= 120 ? 20 : 30);
+  for (let t = 0; t <= tmax; t += st) g.fillText(t, X(t), T + ph + 5 * s);
+  g.fillStyle = C.ink; g.font = (13 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif'; g.fillText('Time (s)', L + pw / 2, T + ph + 21 * s);
+  g.save(); g.translate(13 * s, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'middle'; g.fillText('Distance to goal (cm)', 0, 0); g.restore();
+  g.strokeStyle = C.goal; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(D.goal_r)); g.lineTo(L + pw, Y(D.goal_r)); g.stroke();
+  g.fillStyle = C.goal; g.font = (11 * s).toFixed(1) + 'px "Source Sans 3","Segoe UI",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText('goal radius', L + 6 * s, Y(D.goal_r) - 2);
+  const u = Math.min(Math.max(r.t / f.dt, 0), f.dist.length - 1), i = Math.floor(u), a = u - i, dnow = f.dist[i] + a * (f.dist[Math.min(i + 1, f.dist.length - 1)] - f.dist[i]);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let j = 1; j <= i + 1 && j < f.dist.length; j++) {
+    const off = f.drop[j] !== 'n', t0 = (j - 1) * f.dt, part = j <= i ? 1 : a; if (part <= 0) break;
+    g.strokeStyle = off ? C.drop : C.nom; g.lineWidth = (off ? 3.4 : 2) * s; g.beginPath(); g.moveTo(X(t0), Y(f.dist[j - 1]));
+    g.lineTo(X(t0 + part * f.dt), Y(f.dist[j - 1] + part * (f.dist[j] - f.dist[j - 1]))); g.stroke();
+  }
+  g.strokeStyle = C.ink3; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(r.t), T); g.lineTo(X(r.t), T + ph); g.stroke(); g.setLineDash([]);
+  const done = r.t >= r.t1 - 1e-6, off = f.drop[Math.min(Math.round(u), f.drop.length - 1)] !== 'n';
+  g.fillStyle = done ? (f.result === 'Goal Reached' ? C.goal : C.drop) : (off ? C.drop : C.nom); g.strokeStyle = '#fff'; g.lineWidth = 1.6 * s;
+  g.beginPath(); g.arc(X(r.t), Y(dnow), 5.5 * s, 0, 7); g.fill(); g.stroke();
+  g.strokeStyle = C.ink; g.lineWidth = 1.1; g.strokeRect(L, T, pw, ph);
+  return dnow;
+}
+
+// ---- one player per flight
+const R = D.flights.map((f, k) => {
+  f.dist = f.xyz.map(p => Math.hypot(p[0], p[1]));
+  f.bands = []; for (let j = 1, a = -1; j <= f.drop.length; j++) { const off = j < f.drop.length && f.drop[j] !== 'n'; if (off && a < 0) a = j; if (!off && a >= 0) { f.bands.push([(a - 1) * f.dt, (j - 1) * f.dt]); a = -1; } }
+  return {f, k, t: 0, t0: 0, t1: (f.xyz.length - 1) * f.dt, playing: false, hasVideo: false,
+          video: $('video' + k), play: $('play' + k), seek: $('seek' + k), clock: $('clock' + k), chip: $('chip' + k), box: $('frame' + k),
+          scene: $('scene' + k), chart: $('chart' + k), vnote: $('vnote' + k), hit: $('hit' + k), res: $('res' + k)};
+});
+const rate = r => 2;
+function inVideo(r) { const want = r.t * D.k + r.f.offset; return r.hasVideo && want >= 0 && want < (r.video.duration || 0) - 0.05; }
+function park(r) { if (!r.hasVideo) return; const el = r.video, n = el.duration || 0, want = Math.min(Math.max(r.t * D.k + r.f.offset, 0), Math.max(0, n - 0.05)); if (!el.paused) el.pause(); if (Math.abs(el.currentTime - want) > 0.03) el.currentTime = want; }
+function start(r) { if (!inVideo(r)) return; const el = r.video, want = r.t * D.k + r.f.offset; el.playbackRate = rate(r); if (Math.abs(el.currentTime - want) > 0.08) el.currentTime = want; const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+function draw(r) {
+  const f = r.f, u = Math.min(Math.round(r.t / f.dt), f.drop.length - 1), done = r.t >= r.t1 - 1e-6, off = !done && f.drop[u] !== 'n';
+  drawScene(r); const d = drawChart(r);
+  r.chip.classList.toggle('off', off); r.chip.setAttribute('aria-label', off ? 'Sensor dropout' : 'Sensing available'); r.box.classList.toggle('off', off);
+  r.res.textContent = done ? (f.result === 'Goal Reached' ? 'Goal reached' : f.result) : ''; r.res.className = 'chip ' + (f.result === 'Goal Reached' ? 'good' : 'bad');
+  r.clock.textContent = 't = ' + r.t.toFixed(1) + ' s   distance to goal ' + d.toFixed(0) + ' cm';
+  const vt = r.t * D.k + f.offset, vd = r.video.duration || 0, before = r.hasVideo && vt < 0, after = r.hasVideo && vd > 0 && vt >= vd - 0.05 && r.t1 * D.k + f.offset > vd + 1;
+  r.vnote.textContent = before ? 'The recording starts ' + (-f.offset / D.k).toFixed(0) + ' s into the flight' : (after ? 'The recording ends here, ' + ((vd - f.offset) / D.k).toFixed(0) + ' s into the flight. The plots show the rest.' : '');
+  r.vnote.classList.toggle('on', before || after);
+  const crash = done && f.result === 'Collision' && r.hasVideo && !!f.hit && !after;
+  if (crash) { r.hit.style.left = (100 * f.hit[0]) + '%'; r.hit.style.top = (100 * f.hit[1]) + '%'; }
+  r.box.classList.toggle('crash', crash);
+  r.seek.value = r.t; r.play.textContent = r.playing ? 'Pause' : 'Play';
+  if (!r.playing || !inVideo(r)) park(r);
+}
+let last = null, running = false;
+function tick(now) {
+  const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1); last = now;
+  let any = false;
+  R.forEach(r => {
+    if (!r.playing) return;
+    const v = r.video;
+    if (inVideo(r)) { if (v.paused) start(r); else if (!v.seeking && v.readyState >= 2) r.t = Math.max(r.t, (v.currentTime - r.f.offset) / D.k); }
+    else r.t += dt * rate(r);                                   // outside the video (or with none) the clock runs on its own
+    if (r.t >= r.t1) { r.t = r.t1; r.playing = false; } else any = true;
+    draw(r);
+  });
+  if (any) requestAnimationFrame(tick); else { running = false; last = null; }
+}
+function run() { if (!running) { running = true; last = null; requestAnimationFrame(tick); } }
+R.forEach(r => {
+  r.seek.min = r.t0; r.seek.max = r.t1;
+  r.play.addEventListener('click', () => { r.playing = !r.playing; if (r.playing && r.t >= r.t1 - 1e-6) r.t = r.t0; if (r.playing) { start(r); run(); } draw(r); });
+  r.seek.addEventListener('input', () => { r.t = parseFloat(r.seek.value); if (r.playing && r.hasVideo) { r.video.pause(); start(r); } draw(r); });
+  r.video.addEventListener('loadedmetadata', () => { r.hasVideo = true; r.box.classList.remove('empty'); draw(r); });
+  r.video.addEventListener('error', () => { r.hasVideo = false; r.box.classList.add('empty'); });
+  r.box.classList.add('empty');                                // until the video proves it can load
+  r.video.load();
+  r.t = r.t1;                                                  // opening view: the whole flight
+  draw(r);
+});
+let rz = null; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => R.forEach(draw), 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => R.forEach(draw));
+</script>
+</body></html>
